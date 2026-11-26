@@ -2,6 +2,11 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 
+def compute_fft_spectrum(self)-> np.ndarray:
+    fft_2d = np.fft.fft2(self.u - np.mean(self.u))
+    fft_shift = npp.tff.fttshift(ftt_shift) ** 2
+    return np.log1p(power_spectrum)
+    
 def find_equilibrium_newton():
     #Finds the exact steady state of the reaction kinetics using Newton's method.
     def jacobian(u, v):
@@ -171,6 +176,11 @@ def create_simulation_gif(engine, total_frames=150, steps_per_frame=40, dt=0.05,
     im_v = axes[1].imshow(engine.v, cmap='Reds', origin='lower', vmin=0, vmax=0.8)
     axes[1].set_title('Hunter Density (v)')
     fig.colorbar(im_v, ax=axes[1])
+
+    spectrum0 = engine.compute_fft_spectrum()
+    im_fft =axes[2].imshow(spectrum0, cmap='magma', origin='lower')
+    axes[2].set_title('2D FFT Power Spectrum log|F(u)|')
+    fig.colorbar(im_fft, ax = axes[2])
     
     title_text = fig.suptitle("Time step: 0")
     plt.tight_layout()
@@ -185,6 +195,11 @@ def create_simulation_gif(engine, total_frames=150, steps_per_frame=40, dt=0.05,
             
         im_u.set_data(engine.u)
         im_v.set_data(engine.v)
+
+        spec = engine.compute_fft_spectrum()
+        im_fft.set_data(spec)
+        im_fft.set_clim(vmin=spec.min(), vmax=spec.max())
+        
         title_text.set_text(f"Time step: {global_step}")
         return im_u, im_v, title_text
 
@@ -203,6 +218,7 @@ if __name__ == "__main__":
     # Hopf Bifurcation regime (guarantees endless limit cycles)
     # Step 4: Resolved numerical gridlocking by replacing standard advection with
     # a strictly mass-conservative upwind finite volume interface flux
+    # 5: Added 2D Fast Fourier spatial frequency power spectrum analysis
 
     grid_size = 150
     # Du=0.08, Dv=0.08, chi=0.5 (balanced to allow wave propagation without grid traps)
